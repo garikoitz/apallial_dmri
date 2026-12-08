@@ -10,18 +10,41 @@ human-derived organoids in mice" (main text, DWI paragraph; Fig. 2h):
 
 These come from Method A (K-means Dir 1), "RMSD relative to mean vector
 magnitude" table / OVERALL row. The XCX group is labelled APTR in this code.
-Values were re-verified on 2026-11-21 against data/derivatives/mrtrix_newmask.
+Values were re-verified on 2026-11-21 and 2026-12-08 against
+data/derivatives/mrtrix_newmask.
 
-IMPORTANT: the computation divides by N-1 (sample form):
+IMPORTANT: this code differs in three places from the paper's Methods
+paragraph "Direction vector r.m.s.d. analysis". The published numbers follow
+the code, not the Methods text.
 
-    RMSD = sqrt( (1/(N-1)) * sum_i || v_i - v_bar ||^2 )
+1. Divisor. The computation divides by N-1 (sample form):
 
-whereas the formula printed in the paper's Methods shows 1/N. The published
-numbers correspond to N-1 (n = 4 mice per group). Do not change the divisor
+       RMSD = sqrt( (1/(N-1)) * sum_i || v_i - v_bar ||^2 )
+
+   where v_i is the 3D direction vector [|AP|, |DV|, |ML|] for mouse i and
+   v_bar is the group mean vector. The Methods formula shows 1/N. With n = 4
+   mice per group the two differ by a factor of sqrt(4/3).
+
+2. Normalization. The reported magnitude is the mean of the per-mouse vector
+   norms, (1/N) * sum_i ||v_i||, and the normalized value is the RMSD divided
+   by it. The Methods writes the norm of the group mean vector, ||v_bar||,
+   and the ratio RMSD / ||v_bar||.
+
+3. Absolute values. Each vector component is taken as an absolute value
+   before any statistics (see the two methods below). The Methods does not
+   mention this.
+
+Values under each reading (Method A, overall row, n = 4 per group):
+
+                           RMSD     magnitude   normalized
+    control  as computed   0.1445   0.5104      0.28   <- published
+             as printed    0.1252   0.4975      0.25
+    XCX      as computed   0.0944   0.3663      0.26   <- published
+             as printed    0.0818   0.3594      0.23
+
+"As printed" applies the Methods literally (1/N and ||v_bar||) to the same
+absolute-valued vectors. Do not change the divisor or the normalization
 without accounting for this.
-
-where v_i is the 3D direction vector [|AP|, |DV|, |ML|] for mouse i,
-and v_bar is the group mean vector.
 
 Two methods:
   A) K-means Dir 1: |scaled_directions[0]| per slice, averaged across slices
